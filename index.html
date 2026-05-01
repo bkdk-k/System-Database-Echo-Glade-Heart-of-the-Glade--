@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deku System - Echo Glade</title>
+<style>
+body { margin:0; font-family:'Segoe UI'; background:#020504; color:#d8ffe7; overflow-x:hidden; }
+
+/* Forest Glow */
+body::before {
+ content:""; position:fixed; width:100%; height:100%;
+ background:radial-gradient(circle, rgba(106,255,193,0.1), transparent);
+ animation:pulse 6s infinite; z-index:-1;
+}
+@keyframes pulse {0%,100%{opacity:.4;}50%{opacity:1;}}
+
+/* Fireflies */
+.firefly{position:fixed;width:4px;height:4px;background:#6affc1;border-radius:50%;animation:float 10s infinite;}
+@keyframes float{0%{transform:translateY(0);}50%{transform:translateY(-200px);}100%{transform:translateY(0);}}
+
+/* Loading */
+#loading{position:fixed;width:100%;height:100%;background:black;display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;}
+.loader{font-size:2rem;animation:glitch 1s infinite;}
+@keyframes glitch{0%{text-shadow:2px 0 red;}50%{text-shadow:-2px 0 cyan;}100%{text-shadow:2px 0 red;}}
+
+/* Nav */
+nav{display:flex;justify-content:center;gap:20px;padding:20px;backdrop-filter:blur(10px);}
+nav button{border:1px solid #6affc1;background:transparent;color:#6affc1;padding:10px 20px;border-radius:20px;cursor:pointer;}
+nav button:hover{background:#6affc1;color:#022;}
+
+.section{display:none;padding:40px;}
+.active{display:block;}
+
+/* Profile */
+.avatar{
+ width:120px;height:120px;border-radius:50%;
+ background:radial-gradient(circle,#6affc1,transparent);
+ margin-bottom:10px; animation:aura 2s infinite alternate;
+}
+@keyframes aura{from{box-shadow:0 0 10px #6affc1;}to{box-shadow:0 0 30px #6affc1;}}
+
+.exp-bar{width:100%;height:20px;background:rgba(255,255,255,0.1);border-radius:10px;overflow:hidden;}
+.exp-fill{height:100%;width:70%;background:#6affc1;animation:grow 2s ease;}
+@keyframes grow{from{width:0;}}
+
+.skills span{display:inline-block;margin:5px;padding:10px;border:1px solid #6affc1;cursor:pointer;}
+
+/* Inventory */
+.inventory{margin-top:20px;border:1px solid #6affc1;padding:15px;}
+.item{margin:5px 0;}
+
+/* Missions */
+.mission{margin:10px 0;padding:10px;border:1px solid #6affc1;cursor:pointer;}
+
+/* Compat */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;}
+.card{padding:20px;border:1px solid #6affc1;text-align:center;cursor:pointer;}
+.card:hover{background:rgba(106,255,193,0.2);}
+
+.popup{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#022;padding:15px;display:none;}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="loader">SYSTEM THINKING...</div></div>
+
+<nav>
+<button onclick="showSection('profile')">Profile</button>
+<button onclick="showSection('missions')">Missions</button>
+<button onclick="showSection('compat')">Compatibility</button>
+</nav>
+
+<div id="profile" class="section active">
+<div class="avatar"></div>
+<h1>Deku</h1>
+<p>Level 51</p>
+<div class="exp-bar"><div class="exp-fill"></div></div>
+<p>Quirk: One For All</p>
+
+<div class="skills">
+<span onclick="unlockSkill(this)">Black Whip</span>
+<span onclick="unlockSkill(this)">Float</span>
+<span onclick="unlockSkill(this)">Danger Sense</span>
+<span onclick="unlockSkill(this,true)">[LOCKED]</span>
+</div>
+
+<div class="inventory">
+<h3>Inventory</h3>
+<div class="item">Hero Costume</div>
+<div class="item">Support Gloves</div>
+<div class="item">Energy Drink x3</div>
+</div>
+</div>
+
+<div id="missions" class="section">
+<div class="mission" onclick="completeMission(this,true)">Kill enemies 10 times!</div>
+<div class="mission" onclick="completeMission(this,false)">Secret boss</div>
+<div class="mission" onclick="completeMission(this,true)">Win 3 battles</div>
+</div>
+
+<div id="compat" class="section">
+<div class="grid">
+<div class="card" onclick="ally('Dynamight',95,'boom')">Dynamight</div>
+<div class="card" onclick="ally('Shoto',75,'ice')">Shoto</div>
+<div class="card" onclick="ally('Pinky',45,'acid')">Pinky</div>
+<div class="card" onclick="ally('Chargebolt',45,'electric')">Chargebolt</div>
+<div class="card" onclick="ally('Cellophane',25,'tape')">Cellophane</div>
+<div class="card" onclick="ally('Red Riot',30,'rock')">Red Riot</div>
+</div>
+</div>
+
+<div id="popup" class="popup"></div>
+
+<script>
+setTimeout(()=>{document.getElementById('loading').style.display='none';},2500);
+
+function showSection(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function play(type){
+let src='https://www.soundjay.com/buttons/sounds/button-4.mp3';
+if(type==='boom') src='https://www.soundjay.com/explosion/sounds/explosion-01.mp3';
+if(type==='electric') src='https://www.soundjay.com/button/sounds/button-09.mp3';
+new Audio(src).play();
+}
+
+function showPopup(t){
+let p=document.getElementById('popup');
+p.innerText=t; p.style.display='block';
+setTimeout(()=>p.style.display='none',2000);
+}
+
+function completeMission(el,success){
+play();
+if(success){ showPopup('Mission Achieved!'); el.remove(); }
+else{ showPopup("Deku hasn't completed this quest yet!"); }
+}
+
+function ally(name,points,type){
+play(type);
+showPopup(name+" Ally Points: "+points);
+}
+
+function unlockSkill(el,locked=false){
+if(!locked) return;
+play();
+el.innerText='Smokescreen (Unlocked!)';
+el.style.background='#6affc1';
+showPopup('New Skill Unlocked!');
+}
+
+for(let i=0;i<25;i++){
+let f=document.createElement('div');
+f.className='firefly';
+f.style.left=Math.random()*100+'%';
+f.style.top=Math.random()*100+'%';
+f.style.animationDuration=(5+Math.random()*10)+'s';
+document.body.appendChild(f);
+}
+</script>
+
+</body>
+</html>
